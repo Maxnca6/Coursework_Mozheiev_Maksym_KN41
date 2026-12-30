@@ -1,0 +1,148 @@
+﻿<UserControl x:Class="ComplaintBook.Views.DirectoriesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style TargetType="TabItem">
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
+
+        <Style x:Key="ActiveText" TargetType="TextBlock">
+            <Setter Property="Text" Value="Вимкнено" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter Property="Text" Value="Активний" />
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="ActiveCell">
+            <TextBlock Style="{StaticResource ActiveText}" />
+        </DataTemplate>
+
+        <!-- Кнопки та повідомлення, однакові для всіх редакторів -->
+        <DataTemplate x:Key="EditorButtons">
+            <StackPanel>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,14,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                    <Button Content="Зберегти" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Content="Новий запис" Command="{Binding NewCommand}"
+                            Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <TabControl Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}" Padding="0">
+        <!-- Магазини -->
+        <TabItem Header="Магазини">
+            <Grid DataContext="{Binding Stores}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="340" />
+                </Grid.ColumnDefinitions>
+                <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="Місто" Binding="{Binding City}" Width="90" />
+                        <DataGridTextColumn Header="Адреса" Binding="{Binding Address}" Width="*" />
+                        <DataGridTemplateColumn Header="Стан" Width="100" CellTemplate="{StaticResource ActiveCell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="{Binding FormTitle}" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Назва" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Current.Name}" MaxLength="100" />
+                        <TextBlock Text="Місто" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+                        <TextBox Text="{Binding Current.City}" MaxLength="60" />
+                        <TextBlock Text="Адреса" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+                        <TextBox Text="{Binding Current.Address}" MaxLength="150" />
+                        <TextBlock Text="Телефон" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+                        <TextBox Text="{Binding Current.Phone}" MaxLength="20" />
+                        <CheckBox Content="Приймає звернення" IsChecked="{Binding Current.IsActive}" Margin="0,14,0,0" />
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource EditorButtons}" Focusable="False" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </TabItem>
+
+        <!-- Категорії -->
+        <TabItem Header="Категорії">
+            <Grid DataContext="{Binding Categories}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="340" />
+                </Grid.ColumnDefinitions>
+                <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*" />
+                        <DataGridTemplateColumn Header="Стан" Width="100" CellTemplate="{StaticResource ActiveCell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="{Binding FormTitle}" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Назва" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Current.Name}" MaxLength="100" />
+                        <CheckBox Content="Доступна для нових звернень" IsChecked="{Binding Current.IsActive}" Margin="0,14,0,0" />
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource EditorButtons}" Focusable="False" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </TabItem>
+
+        <!-- Працівники -->
+        <TabItem Header="Працівники">
+            <Grid DataContext="{Binding Employees}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="310" />
+                </Grid.ColumnDefinitions>
+                <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Працівник" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="Логін" Binding="{Binding Login}" Width="95" />
+                        <DataGridTextColumn Header="Роль" Width="175"
+                                            Binding="{Binding Role, Converter={StaticResource EnumText}}" />
+                        <DataGridTextColumn Header="Магазин" Binding="{Binding StoreName}" Width="110" />
+                        <DataGridTemplateColumn Header="Стан" Width="92" CellTemplate="{StaticResource ActiveCell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="{Binding FormTitle}" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Прізвище та ім'я" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Current.Name}" MaxLength="100" />
+                        <TextBlock Text="Логін" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+                        <TextBox Text="{Binding Current.Login}" MaxLength="40" />
+                        <TextBlock Text="Роль" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+                        <ComboBox ItemsSource="{Binding Roles}" SelectedValuePath="Value" SelectedValue="{Binding Role}" />
+                        <StackPanel Visibility="{Binding NeedsStore, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="Магазин" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+                            <ComboBox ItemsSource="{Binding Stores}" DisplayMemberPath="Name"
+                                      SelectedValuePath="Id" SelectedValue="{Binding Current.StoreId}" />
+                        </StackPanel>
+                        <TextBlock Text="Новий пароль" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+                        <TextBox Text="{Binding NewPassword, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" />
+                        <TextBlock Text="{Binding PasswordHint}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                        <CheckBox Content="Може входити в систему" IsChecked="{Binding Current.IsActive}" Margin="0,14,0,0" />
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource EditorButtons}" Focusable="False" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</UserControl>

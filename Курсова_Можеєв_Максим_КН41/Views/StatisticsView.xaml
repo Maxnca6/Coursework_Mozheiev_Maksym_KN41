@@ -1,0 +1,89 @@
+﻿<UserControl x:Class="ComplaintBook.Views.StatisticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <WrapPanel>
+                <StackPanel Width="150" Margin="0,0,10,0">
+                    <TextBlock Text="Від" Style="{StaticResource FieldLabel}" />
+                    <DatePicker SelectedDate="{Binding From}" Height="34" VerticalContentAlignment="Center" />
+                </StackPanel>
+                <StackPanel Width="150" Margin="0,0,10,0">
+                    <TextBlock Text="До" Style="{StaticResource FieldLabel}" />
+                    <DatePicker SelectedDate="{Binding To}" Height="34" VerticalContentAlignment="Center" />
+                </StackPanel>
+                <StackPanel Width="190"
+                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Магазин" Style="{StaticResource FieldLabel}" />
+                    <ComboBox ItemsSource="{Binding Stores}" SelectedItem="{Binding SelectedStore}" />
+                </StackPanel>
+            </WrapPanel>
+            <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+            <!-- Головні показники -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <UniformGrid Rows="1">
+                    <StackPanel>
+                        <TextBlock Text="Усього звернень" Style="{StaticResource Muted}" />
+                        <TextBlock Text="{Binding Report.Total}" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Очікують на відповідь" Style="{StaticResource Muted}" />
+                        <TextBlock Text="{Binding Report.Pending}" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Прострочено" Style="{StaticResource Muted}" />
+                        <TextBlock Text="{Binding Report.Overdue}" FontSize="28" FontWeight="SemiBold"
+                                   Foreground="{StaticResource DangerBrush}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Середній час відповіді" Style="{StaticResource Muted}" />
+                        <TextBlock Text="{Binding AverageText}" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Відповіді в строк" Style="{StaticResource Muted}" />
+                        <TextBlock Text="{Binding OnTimeText}" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                </UniformGrid>
+            </Border>
+
+            <!-- Діаграми -->
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="За категоріями" Style="{StaticResource SectionTitle}" />
+                        <ItemsControl ItemsSource="{Binding Report.ByCategory}" ItemTemplate="{StaticResource ChartRow}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="За станом" Style="{StaticResource SectionTitle}" />
+                        <ItemsControl ItemsSource="{Binding Report.ByStatus}" ItemTemplate="{StaticResource ChartRow}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="За магазинами" Style="{StaticResource SectionTitle}" />
+                        <ItemsControl ItemsSource="{Binding Report.ByStore}" ItemTemplate="{StaticResource ChartRow}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="За видом" Style="{StaticResource SectionTitle}" />
+                        <ItemsControl ItemsSource="{Binding Report.ByType}" ItemTemplate="{StaticResource ChartRow}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
